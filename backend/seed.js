@@ -12,18 +12,14 @@ const bcrypt = require('bcryptjs');
 const { pool } = require('./config/db');
 
 async function upsertAdmin() {
-  const [rows] = await pool.query('SELECT id FROM admins WHERE email = ?', ['admin@classtrack.ai']);
-  if (rows.length) {
-    console.log('• Admin already exists, skipping.');
-    return;
-  }
   const hash = await bcrypt.hash('Admin@123', 10);
-  await pool.query('INSERT INTO admins (name, email, password_hash) VALUES (?, ?, ?)', [
-    'Super Admin',
-    'admin@classtrack.ai',
-    hash,
-  ]);
-  console.log('✅ Admin created -> admin@classtrack.ai / Admin@123');
+  await pool.query(
+    `INSERT INTO admins (name, email, password_hash)
+     VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE name = VALUES(name), password_hash = VALUES(password_hash)`,
+    ['Super Admin', 'admin@classtrack.ai', hash]
+  );
+  console.log('✅ Admin upserted -> admin@classtrack.ai / Admin@123');
 }
 
 async function upsertTeacher() {

@@ -90,7 +90,7 @@ CREATE TABLE tasks (
     instructions    TEXT                NULL,
     max_score       INT                 NOT NULL DEFAULT 100,
     due_date        DATE                NULL,
-    task_date       DATE                NOT NULL DEFAULT (CURRENT_DATE),
+    task_date       DATE                NOT NULL,
     is_active       TINYINT(1)          NOT NULL DEFAULT 1,
     created_at      TIMESTAMP           DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_task_classroom FOREIGN KEY (classroom_id) REFERENCES classrooms(id)
